@@ -25,6 +25,11 @@ To develop a dispatch system where passengers request a pickup and the next avai
 **Main CRUD resources (minimum):** Ride requests, Drivers, Trips  
 **Key feature beyond CRUD:** A ride request goes to available drivers, and only the first driver to accept gets it
 
+## Who can do what
+
+Passengers request and cancel only their own rides. Drivers see open requests and accept them; only the first driver
+to accept gets the ride. Only the dispatcher manages drivers and can reassign or cancel any ride.
+
 ---
 
 ## Requirements for every IT304 system
