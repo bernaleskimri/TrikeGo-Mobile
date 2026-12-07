@@ -56,14 +56,28 @@ switch ($method) {
             json_out(['error' => 'Valid pickup_lat and pickup_lng are required'], 422);
         }
 
-        $stmt = db()->prepare(
+        $pdo = db();
+        $activeCheck = $pdo->prepare(
+            "SELECT id FROM ride_requests
+             WHERE passenger_id = ?
+               AND status IN ('pending', 'accepted', 'arriving', 'on_trip')
+             LIMIT 1"
+        );
+        $activeCheck->execute([(int) $user['id']]);
+        if ($activeCheck->fetch()) {
+            json_out([
+                'error' => 'You already have an active ride request. You can only book another once it is completed, cancelled, or rejected.'
+            ], 409);
+        }
+
+        $stmt = $pdo->prepare(
             "INSERT INTO ride_requests (passenger_id, pickup_lat, pickup_lng, status)
              VALUES (?, ?, ?, 'pending')"
         );
         $stmt->execute([(int) $user['id'], (float) $lat, (float) $lng]);
 
         json_out([
-            'id' => (int) db()->lastInsertId(),
+            'id' => (int) $pdo->lastInsertId(),
             'passenger_id' => (int) $user['id'],
             'pickup_lat' => (float) $lat,
             'pickup_lng' => (float) $lng,

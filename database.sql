@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 29, 2026 at 04:44 AM
+-- Generation Time: Dec 07, 2026 at 04:54 PM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -42,7 +42,26 @@ CREATE TABLE `drivers` (
 
 INSERT INTO `drivers` (`id`, `user_id`, `license_number`, `tricycle_plate`, `is_available`) VALUES
 (1, 2, 'N01-23-456789', 'ABC-1234', 1),
-(2, 3, 'N01-23-987654', 'XYZ-5678', 1);
+(2, 3, 'N01-23-987654', 'XYZ-5678', 1),
+(5, 8, '789', 'KIM', 1),
+(8, 5, '14241', '235123', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `driver_applications`
+--
+
+DROP TABLE IF EXISTS `driver_applications`;
+CREATE TABLE `driver_applications` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `license_number` varchar(64) DEFAULT NULL,
+  `tricycle_plate` varchar(32) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT current_timestamp(),
+  `reviewed_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -65,8 +84,8 @@ CREATE TABLE `ride_requests` (
 --
 
 INSERT INTO `ride_requests` (`id`, `passenger_id`, `pickup_lat`, `pickup_lng`, `status`, `created_at`) VALUES
-(1, 4, 8.4542000, 124.6319000, 'pending', '2026-11-29 03:34:37'),
-(2, 5, 8.4601000, 124.6402000, 'pending', '2026-11-29 03:34:37');
+(1, 4, 8.4542000, 124.6319000, 'completed', '2026-12-07 15:53:40'),
+(2, 4, 8.4542000, 124.6319000, 'cancelled', '2026-12-07 15:54:02');
 
 -- --------------------------------------------------------
 
@@ -85,6 +104,13 @@ CREATE TABLE `trips` (
   `active_ride_id` int(10) UNSIGNED GENERATED ALWAYS AS (if(`status` in ('accepted','arriving','on_trip'),`ride_id`,NULL)) STORED,
   `active_driver_id` int(10) UNSIGNED GENERATED ALWAYS AS (if(`status` in ('accepted','arriving','on_trip'),`driver_id`,NULL)) STORED
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `trips`
+--
+
+INSERT INTO `trips` (`id`, `ride_id`, `driver_id`, `status`, `accepted_at`, `completed_at`) VALUES
+(1, 1, 1, 'completed', '2026-12-07 15:53:53', '2026-12-07 15:53:57');
 
 -- --------------------------------------------------------
 
@@ -108,11 +134,15 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `phone`, `password_hash`, `role`, `created_at`) VALUES
-(1, 'Dispatcher Dina', 'dispatcher@trikego.test', '09170000001', 'REPLACE_ME', 'dispatcher', '2026-11-29 03:34:37'),
-(2, 'Pedro Driver', 'pedro@trikego.test', '09170000002', 'REPLACE_ME', 'driver', '2026-11-29 03:34:37'),
-(3, 'Juan Driver', 'juan@trikego.test', '09170000003', 'REPLACE_ME', 'driver', '2026-11-29 03:34:37'),
-(4, 'Maria Passenger', 'maria@trikego.test', '09170000004', 'REPLACE_ME', 'passenger', '2026-11-29 03:34:37'),
-(5, 'Ana Passenger', 'ana@trikego.test', '09170000005', 'REPLACE_ME', 'passenger', '2026-11-29 03:34:37');
+(1, 'Dispatcher Dina', 'dispatcher@trikego.test', '09170000001', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'dispatcher', '2026-11-29 03:34:37'),
+(2, 'Pedro Driver', 'pedro@trikego.test', '09170000002', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'driver', '2026-11-29 03:34:37'),
+(3, 'Juan Driver', 'juan@trikego.test', '09170000003', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'driver', '2026-11-29 03:34:37'),
+(4, 'Maria Passenger', 'maria@trikego.test', '09170000004', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'passenger', '2026-11-29 03:34:37'),
+(5, 'Ana Passenger', 'ana@trikego.test', '09170000005', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'driver', '2026-11-29 03:34:37'),
+(6, 'Kimri H. Bernales', 'bernales555kf@gmail.com', NULL, '$2y$12$t1hcBdqmBfWQM382rAAOwuCMpioDzqYymLB8/.NXKEHf4EQUiU34K', 'driver', '2026-12-07 06:53:48'),
+(7, 'Kimri Bernales', 'occbernaleskimri@gmail.com', NULL, '$2y$12$fLxqCAi2L46YDI6Duk.dluR.OjIPFDfgCoej.78YWO/hS/mZskCTW', 'driver', '2026-12-07 07:18:02'),
+(8, 'bernaleskimri', 'occ.bernaleskimri@gmail.com', NULL, '$2y$12$8WUxFvZDKJ0wI7PQkgzj9.IQDg0KutwzldIDrqPwWHiMtc9VI5KnG', 'driver', '2026-12-07 07:18:44'),
+(9, 'Kimri Bernales', 'bernales@gmail.com', NULL, '$2y$12$9c7lwfKeEUBYSKZZDP8CGekI25pLXj2j0aySh6aPJcVz4YT8.5jB2', 'passenger', '2026-12-07 07:21:30');
 
 --
 -- Indexes for dumped tables
@@ -126,6 +156,13 @@ ALTER TABLE `drivers`
   ADD UNIQUE KEY `user_id` (`user_id`),
   ADD UNIQUE KEY `license_number` (`license_number`),
   ADD UNIQUE KEY `tricycle_plate` (`tricycle_plate`);
+
+--
+-- Indexes for table `driver_applications`
+--
+ALTER TABLE `driver_applications`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `user_id` (`user_id`);
 
 --
 -- Indexes for table `ride_requests`
@@ -161,7 +198,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `drivers`
 --
 ALTER TABLE `drivers`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+
+--
+-- AUTO_INCREMENT for table `driver_applications`
+--
+ALTER TABLE `driver_applications`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `ride_requests`
@@ -173,13 +216,13 @@ ALTER TABLE `ride_requests`
 -- AUTO_INCREMENT for table `trips`
 --
 ALTER TABLE `trips`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- Constraints for dumped tables
@@ -190,6 +233,12 @@ ALTER TABLE `users`
 --
 ALTER TABLE `drivers`
   ADD CONSTRAINT `fk_drivers_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `driver_applications`
+--
+ALTER TABLE `driver_applications`
+  ADD CONSTRAINT `fk_driver_app_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `ride_requests`

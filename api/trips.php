@@ -74,9 +74,16 @@ switch ($method) {
         $tripId = $id ?: (int) ($data['trip_id'] ?? $data['id'] ?? 0);
         $nextStatus = trim((string) ($data['status'] ?? ''));
 
-        $allowed = ['arriving', 'on_trip', 'completed'];
+        $allowed = $user['role'] === 'dispatcher'
+            ? ['arriving', 'on_trip', 'completed', 'cancelled']
+            : ['arriving', 'on_trip', 'completed'];
+
         if ($tripId <= 0 || !in_array($nextStatus, $allowed, true)) {
-            json_out(['error' => 'trip_id and valid status (arriving, on_trip, completed) are required'], 422);
+            json_out([
+                'error' => $user['role'] === 'dispatcher'
+                    ? 'trip_id and valid status (arriving, on_trip, completed, cancelled) are required'
+                    : 'trip_id and valid status (arriving, on_trip, completed) are required'
+            ], 422);
         }
 
         $pdo = db();
@@ -98,11 +105,24 @@ switch ($method) {
             json_out(['error' => 'Conflict: trip is already ' . $trip['status']], 409);
         }
 
+        if ($nextStatus === 'cancelled' && !in_array($trip['status'], ['accepted', 'arriving'], true)) {
+            json_out([
+                'error' => 'Conflict: trip can only be cancelled while accepted or arriving (currently ' . $trip['status'] . ')'
+            ], 409);
+        }
+
         $pdo->beginTransaction();
         if ($nextStatus === 'completed') {
             $pdo->prepare("UPDATE trips SET status = 'completed', completed_at = CURRENT_TIMESTAMP WHERE id = ?")
                 ->execute([$tripId]);
             $pdo->prepare("UPDATE ride_requests SET status = 'completed' WHERE id = ?")
+                ->execute([(int) $trip['ride_id']]);
+            $pdo->prepare('UPDATE drivers SET is_available = 1 WHERE id = ?')
+                ->execute([(int) $trip['driver_id']]);
+        } elseif ($nextStatus === 'cancelled') {
+            $pdo->prepare("UPDATE trips SET status = 'cancelled' WHERE id = ?")
+                ->execute([$tripId]);
+            $pdo->prepare("UPDATE ride_requests SET status = 'cancelled' WHERE id = ?")
                 ->execute([(int) $trip['ride_id']]);
             $pdo->prepare('UPDATE drivers SET is_available = 1 WHERE id = ?')
                 ->execute([(int) $trip['driver_id']]);
