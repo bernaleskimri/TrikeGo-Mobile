@@ -117,6 +117,11 @@ const styles = {
     padding: "1.6rem",
     boxShadow: "0 16px 40px rgba(6, 32, 51, 0.24)",
   },
+  scrollableCard: {
+    maxHeight: "420px",
+    overflowY: "auto",
+    paddingRight: "0.4rem",
+  },
   dashboardWrap: {
     width: "100%",
     maxWidth: "1200px",
@@ -1044,7 +1049,7 @@ export default function App() {
                   </form>
                 </div>
 
-                <div style={styles.glassCard}>
+                <div style={{ ...styles.glassCard, ...styles.scrollableCard }}>
                   <h3 style={styles.sectionTitle}>Registered Users Reference (Click to Select ID)</h3>
                   {usersList.length === 0 ? (
                     <p style={{ margin: 0, color: "#486581", fontSize: "0.9rem" }}>No users loaded.</p>
