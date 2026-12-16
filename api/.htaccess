@@ -3,3 +3,6 @@
     Require all denied
 </FilesMatch>
 Options -Indexes
+
+RewriteEngine On
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1

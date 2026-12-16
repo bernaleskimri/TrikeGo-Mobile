@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 07, 2026 at 04:54 PM
+-- Generation Time: Dec 16, 2026 at 12:24 PM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -44,7 +44,8 @@ INSERT INTO `drivers` (`id`, `user_id`, `license_number`, `tricycle_plate`, `is_
 (1, 2, 'N01-23-456789', 'ABC-1234', 1),
 (2, 3, 'N01-23-987654', 'XYZ-5678', 1),
 (5, 8, '789', 'KIM', 1),
-(8, 5, '14241', '235123', 1);
+(8, 5, '14241', '235123', 1),
+(22, 10, '726452', 'KSHSH', 1);
 
 -- --------------------------------------------------------
 
@@ -62,6 +63,13 @@ CREATE TABLE `driver_applications` (
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   `reviewed_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `driver_applications`
+--
+
+INSERT INTO `driver_applications` (`id`, `user_id`, `status`, `license_number`, `tricycle_plate`, `created_at`, `reviewed_at`) VALUES
+(1, 10, 'approved', '726452', 'KSHSH', '2026-12-16 10:48:45', '2026-12-16 11:21:53');
 
 -- --------------------------------------------------------
 
@@ -85,7 +93,13 @@ CREATE TABLE `ride_requests` (
 
 INSERT INTO `ride_requests` (`id`, `passenger_id`, `pickup_lat`, `pickup_lng`, `status`, `created_at`) VALUES
 (1, 4, 8.4542000, 124.6319000, 'completed', '2026-12-07 15:53:40'),
-(2, 4, 8.4542000, 124.6319000, 'cancelled', '2026-12-07 15:54:02');
+(2, 4, 8.4542000, 124.6319000, 'cancelled', '2026-12-07 15:54:02'),
+(3, 4, 8.4542000, 124.6319000, 'cancelled', '2026-12-10 02:41:56'),
+(4, 4, 8.4542000, 124.6319000, 'completed', '2026-12-10 02:45:59'),
+(5, 4, 8.4542000, 124.6319000, 'completed', '2026-12-10 02:46:26'),
+(6, 4, 8.4542000, 124.6319000, 'cancelled', '2026-12-16 10:34:13'),
+(7, 4, 8.4542000, 124.6319000, 'cancelled', '2026-12-16 10:34:16'),
+(8, 4, 8.4542000, 124.6319000, 'completed', '2026-12-16 10:36:06');
 
 -- --------------------------------------------------------
 
@@ -110,7 +124,10 @@ CREATE TABLE `trips` (
 --
 
 INSERT INTO `trips` (`id`, `ride_id`, `driver_id`, `status`, `accepted_at`, `completed_at`) VALUES
-(1, 1, 1, 'completed', '2026-12-07 15:53:53', '2026-12-07 15:53:57');
+(1, 1, 1, 'completed', '2026-12-07 15:53:53', '2026-12-07 15:53:57'),
+(2, 4, 1, 'completed', '2026-12-10 02:46:09', '2026-12-10 02:46:15'),
+(3, 5, 1, 'completed', '2026-12-10 02:46:28', '2026-12-10 02:46:39'),
+(4, 8, 1, 'completed', '2026-12-16 10:38:53', '2026-12-16 10:40:13');
 
 -- --------------------------------------------------------
 
@@ -142,7 +159,32 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `phone`, `password_hash`, `role
 (6, 'Kimri H. Bernales', 'bernales555kf@gmail.com', NULL, '$2y$12$t1hcBdqmBfWQM382rAAOwuCMpioDzqYymLB8/.NXKEHf4EQUiU34K', 'driver', '2026-12-07 06:53:48'),
 (7, 'Kimri Bernales', 'occbernaleskimri@gmail.com', NULL, '$2y$12$fLxqCAi2L46YDI6Duk.dluR.OjIPFDfgCoej.78YWO/hS/mZskCTW', 'driver', '2026-12-07 07:18:02'),
 (8, 'bernaleskimri', 'occ.bernaleskimri@gmail.com', NULL, '$2y$12$8WUxFvZDKJ0wI7PQkgzj9.IQDg0KutwzldIDrqPwWHiMtc9VI5KnG', 'driver', '2026-12-07 07:18:44'),
-(9, 'Kimri Bernales', 'bernales@gmail.com', NULL, '$2y$12$9c7lwfKeEUBYSKZZDP8CGekI25pLXj2j0aySh6aPJcVz4YT8.5jB2', 'passenger', '2026-12-07 07:21:30');
+(9, 'Kimri Bernales', 'bernales@gmail.com', NULL, '$2y$12$9c7lwfKeEUBYSKZZDP8CGekI25pLXj2j0aySh6aPJcVz4YT8.5jB2', 'passenger', '2026-12-07 07:21:30'),
+(10, 'Jayr Ihong', 'jayr@gmail.com', NULL, '$2y$12$SJvsOJ2FV8yqyJ1ofCWobuT9wYoO0XRK39I91vktcHSK2d8Vcov6e', 'driver', '2026-12-16 10:48:45');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `user_tokens`
+--
+
+DROP TABLE IF EXISTS `user_tokens`;
+CREATE TABLE `user_tokens` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `token_hash` char(64) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `created_at` timestamp NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `user_tokens`
+--
+
+INSERT INTO `user_tokens` (`id`, `user_id`, `token_hash`, `expires_at`, `created_at`) VALUES
+(3, 5, '8a31f2ad61fd83e5487bfdb044d6f14c63e182829ff604b104c1368c0f423851', '2027-01-15 17:37:29', '2026-12-16 09:37:29'),
+(4, 5, '111d0192e416fee5f561517318695fdd65e2730cf5966246e8c5fec343400637', '2027-01-15 17:37:30', '2026-12-16 09:37:30'),
+(5, 5, 'fdc0f876e1b3e50f9257bf6ab65f64319dc6970dcee3c66606ee8f22c99a0cfd', '2027-01-15 17:38:07', '2026-12-16 09:38:07');
 
 --
 -- Indexes for dumped tables
@@ -191,6 +233,13 @@ ALTER TABLE `users`
   ADD UNIQUE KEY `email` (`email`);
 
 --
+-- Indexes for table `user_tokens`
+--
+ALTER TABLE `user_tokens`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `token_hash` (`token_hash`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -198,31 +247,37 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `drivers`
 --
 ALTER TABLE `drivers`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `driver_applications`
 --
 ALTER TABLE `driver_applications`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `ride_requests`
 --
 ALTER TABLE `ride_requests`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `trips`
 --
 ALTER TABLE `trips`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+
+--
+-- AUTO_INCREMENT for table `user_tokens`
+--
+ALTER TABLE `user_tokens`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
 
 --
 -- Constraints for dumped tables
